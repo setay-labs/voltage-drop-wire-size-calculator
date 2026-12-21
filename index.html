@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-site-verification" content="3jApqZOtScn9SAin-lsRWq71JZSx7ffdME8_0mI-U0U" />
+  <title>NEC Voltage Drop &amp; Wire Size Calculator (AWG, Copper &amp; Aluminum) | Setay Labs</title>
+  <meta name="description" content="Calculate electrical voltage drop, recommended AWG wire size, conductor power loss, and NEC 210.19 / 215.2 compliance for DC, single-phase, and three-phase circuits using NEC Chapter 9 Table 8 resistance.">
+  <link rel="canonical" href="https://setaylabs.org/voltage-drop-wire-size-calculator/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="NEC Voltage Drop &amp; Wire Size Calculator | Setay Labs">
+  <meta property="og:description" content="Calculate voltage drop, minimum AWG wire size, and NEC 75°C ampacity compliance for DC, 1-phase, and 3-phase copper or aluminum runs.">
+  <meta property="og:url" content="https://setaylabs.org/voltage-drop-wire-size-calculator/">
+  <meta property="og:site_name" content="Setay Labs">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="NEC Voltage Drop &amp; Wire Size Calculator | Setay Labs">
+  <meta name="twitter:description" content="Free NEC Chapter 9 Table 8 voltage drop and AWG wire sizing calculator for electricians, solar installers, and DIYers.">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7444032522988220" crossorigin="anonymous"></script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "NEC Voltage Drop & Wire Size Calculator",
+    "url": "https://setaylabs.org/voltage-drop-wire-size-calculator/",
+    "description": "Single-file NEC Chapter 9 Table 8 voltage drop, AWG wire sizing, and 75°C ampacity calculator for DC, single-phase AC, and three-phase AC electrical circuits.",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "All",
+    "browserRequirements": "Requires JavaScript",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Setay Labs",
+      "url": "https://setaylabs.org/"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is the NEC recommended maximum voltage drop?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "NEC 210.19(A) Informational Note No. 4 recommends a maximum voltage drop of 3% on a branch circuit and 5% total combined across the feeder and branch circuit. While these limits are informational notes rather than mandatory code rules in most jurisdictions, exceeding them wastes energy, dims lighting, and can overheat motors."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How is voltage drop calculated for single-phase vs. three-phase circuits?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Single-phase AC and DC circuits use a multiplier of 2 in the formula Vd = (2 × I × R × L) / 1,000 because current travels out on one conductor and returns on the other. Three-phase circuits use the square root of 3 (approximately 1.732) as the multiplier: Vd = (1.732 × I × R × L) / 1,000."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I enter one-way distance or round-trip wire length?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Enter the one-way distance from the panel or source to the load. The calculator automatically accounts for the return path by applying the multiplier of 2 for DC and single-phase circuits or 1.732 for three-phase circuits."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why does the calculator recommend a larger wire even when voltage drop is under 3%?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Wire size is governed by both voltage drop and conductor ampacity. Under NEC Table 310.16 (75°C column) and NEC 240.4(D) small-conductor limits, a conductor must safely carry the circuit current without overheating regardless of how short the run is."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "When should I choose aluminum instead of copper conductors?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Aluminum (such as XHHW-2 or SER cable) is widely used for larger feeders of 6 AWG and above because it costs significantly less per foot than copper. However, aluminum has higher resistance per 1,000 feet, so it typically requires upsizing one or two AWG sizes compared to copper for the same ampacity and voltage drop."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does this calculator account for continuous loads like EV chargers?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Voltage drop is calculated at the actual operating load current you enter (for example, 40A or 48A for a Level 2 EV charger). Remember that under NEC 625.41, branch circuit overcurrent protection and conductor ampacity for continuous EV loads must be sized at 125% of the continuous load."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border-light: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #1E293B;
+      --text-muted: #475569;
+      --accent-blue: #0F4C81;
+      --accent-blue-hover: #0C3D68;
+      --accent-blue-soft: #EFF6FF;
+      --status-pass: #0F766E;
+      --status-pass-bg: #F0FDFA;
+      --status-warn: #B45309;
+      --status-warn-bg: #FFFBEB;
+      --status-danger: #B91C1C;
+      --status-danger-bg: #FEF2F2;
+      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--accent-blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    .site-nav {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px;
+      padding: 14px 0; border-bottom: 1px solid var(--border-light); font-size: 0.92rem;
+    }
+    .site-nav a {
+      color: var(--text-muted); font-weight: 500; padding: 6px 2px;
+      min-height: 44px; display: inline-flex; align-items: center;
+    }
+    .site-nav a:hover { color: var(--accent-blue); text-decoration: none; }
+    .site-nav .brand { color: var(--text-primary); font-weight: 700; font-size: 1.05rem; margin-right: auto; letter-spacing: -0.01em; }
+    .page-header { padding: 28px 0 20px; }
+    .eyebrow {
+      display: inline-block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--accent-blue); background: var(--accent-blue-soft);
+      border: 1px solid var(--border-light); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 10px; font-size: clamp(1.65rem, 3.2vw, 2.25rem); line-height: 1.2; color: var(--text-primary); letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--text-muted); font-size: 1.02rem; max-width: 760px; }
+    .presets-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0 20px; }
+    .presets-label { font-size: 0.85rem; font-weight: 600; color: var(--text-muted); margin-right: 4px; }
+    .preset-btn {
+      background: var(--bg-card); border: 1px solid var(--border-strong); color: var(--text-secondary);
+      border-radius: 8px; padding: 8px 13px; min-height: 44px; font-size: 0.86rem; font-weight: 600; cursor: pointer;
+    }
+    .preset-btn:hover { border-color: var(--accent-blue); color: var(--accent-blue); background: var(--accent-blue-soft); }
+    .calc-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 22px; align-items: start; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 22px; min-width: 0;
+    }
+    .card-title { margin: 0 0 16px; font-size: 1.08rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    label { font-size: 0.86rem; font-weight: 600; color: var(--text-secondary); }
+    input[type="number"], select {
+      width: 100%; min-height: 44px; padding: 10px 12px; font-size: 0.98rem; font-family: inherit;
+      color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border-strong);
+      border-radius: 8px; font-variant-numeric: tabular-nums;
+    }
+    input[type="number"]:focus, select:focus { outline: none; border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.14); }
+    .segmented {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+      background: var(--bg-subtle); padding: 4px; border-radius: 9px; border: 1px solid var(--border-light);
+    }
+    .segmented.two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .seg-btn {
+      min-height: 40px; border: 1px solid transparent; background: transparent; color: var(--text-muted);
+      font-size: 0.88rem; font-weight: 600; border-radius: 7px; cursor: pointer; padding: 6px 8px;
+    }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--bg-card); color: var(--accent-blue); border-color: var(--border-light);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    }
+    .field-hint { font-size: 0.78rem; color: var(--text-muted); }
+    .status-banner {
+      padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-light);
+      margin-bottom: 16px; font-weight: 600; font-size: 0.94rem; display: flex; flex-direction: column; gap: 4px;
+    }
+    .status-banner.pass { background: var(--status-pass-bg); color: var(--status-pass); border-color: #99F6E4; }
+    .status-banner.warn { background: var(--status-warn-bg); color: var(--status-warn); border-color: #FDE68A; }
+    .status-banner.danger { background: var(--status-danger-bg); color: var(--status-danger); border-color: #FECACA; }
+    .status-sub { font-size: 0.82rem; font-weight: 500; color: var(--text-secondary); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi-box { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 12px 14px; min-width: 0; }
+    .kpi-label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+    .kpi-value { font-size: 1.42rem; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .kpi-sub { font-size: 0.8rem; color: var(--text-muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .action-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn-primary {
+      background: var(--accent-blue); color: #FFFFFF; border: 1px solid var(--accent-blue);
+      border-radius: 8px; padding: 10px 16px; min-height: 44px; font-size: 0.9rem; font-weight: 600; cursor: pointer; flex: 1 1 160px;
+    }
+    .btn-primary:hover { background: var(--accent-blue-hover); }
+    .btn-secondary {
+      background: var(--bg-card); color: var(--text-secondary); border: 1px solid var(--border-strong);
+      border-radius: 8px; padding: 10px 16px; min-height: 44px; font-size: 0.9rem; font-weight: 600; cursor: pointer; flex: 1 1 160px;
+    }
+    .btn-secondary:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+    .diagram-card { margin-top: 22px; }
+    .diagram-wrap { width: 100%; overflow-x: auto; background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 12px; }
+    .diagram-wrap svg { display: block; width: 100%; max-width: 720px; height: auto; margin: 0 auto; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border-light); border-radius: var(--radius-md); margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; font-variant-numeric: tabular-nums; text-align: left; }
+    th { background: var(--bg-subtle); color: var(--text-secondary); font-weight: 700; padding: 10px 12px; border-bottom: 1px solid var(--border-light); white-space: nowrap; }
+    td { padding: 9px 12px; border-bottom: 1px solid var(--border-light); color: var(--text-secondary); }
+    tr:last-child td { border-bottom: none; }
+    tr.row-selected { background: var(--accent-blue-soft); font-weight: 600; }
+    tr.row-recommended { outline: 2px solid var(--status-pass); outline-offset: -2px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; white-space: nowrap; }
+    .badge-pass { background: var(--status-pass-bg); color: var(--status-pass); border: 1px solid #99F6E4; }
+    .badge-warn { background: var(--status-warn-bg); color: var(--status-warn); border: 1px solid #FDE68A; }
+    .badge-danger { background: var(--status-danger-bg); color: var(--status-danger); border: 1px solid #FECACA; }
+    .guide-content { margin-top: 32px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 28px; }
+    .guide-content h2 { margin: 28px 0 12px; font-size: 1.35rem; color: var(--text-primary); border-bottom: 1px solid var(--border-light); padding-bottom: 8px; }
+    .guide-content h2:first-child { margin-top: 0; }
+    .guide-content h3 { margin: 20px 0 8px; font-size: 1.08rem; color: var(--text-primary); }
+    .guide-content p { margin: 0 0 14px; color: var(--text-secondary); }
+    .guide-content ul, .guide-content ol { margin: 0 0 16px; padding-left: 22px; color: var(--text-secondary); }
+    .guide-content li { margin-bottom: 6px; }
+    .formula-box {
+      background: var(--bg-subtle); border-left: 4px solid var(--accent-blue); padding: 14px 16px;
+      border-radius: 0 8px 8px 0; margin: 14px 0 18px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.92rem; color: var(--text-primary); overflow-x: auto;
+    }
+    .example-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 16px 0 22px; }
+    .example-card { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 16px; min-width: 0; }
+    .example-card h3 { margin-top: 0; font-size: 1rem; color: var(--accent-blue); }
+    .faq-item { border-bottom: 1px solid var(--border-light); padding: 14px 0; }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-item h3 { margin: 0 0 6px; font-size: 1.04rem; }
+    .sources-list { background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 16px 20px; margin-top: 16px; }
+    .portfolio-bar { margin-top: 32px; padding: 18px; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+    .portfolio-bar-title { font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin: 0 0 12px; }
+    .portfolio-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .portfolio-pill {
+      display: inline-flex; align-items: center; min-height: 44px; padding: 8px 13px; border-radius: 999px;
+      background: var(--bg-subtle); border: 1px solid var(--border-light); color: var(--text-secondary); font-size: 0.84rem; font-weight: 600;
+    }
+    .portfolio-pill:hover { border-color: var(--accent-blue); color: var(--accent-blue); text-decoration: none; }
+    .portfolio-pill.current { background: var(--accent-blue); color: #FFFFFF; border-color: var(--accent-blue); }
+    .site-footer {
+      margin-top: 28px; padding: 22px 0 36px; border-top: 1px solid var(--border-light);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px 24px;
+      font-size: 0.86rem; color: var(--text-muted);
+    }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+    .footer-links a { color: var(--text-muted); min-height: 44px; display: inline-flex; align-items: center; }
+    .footer-links a:hover { color: var(--accent-blue); }
+    .mobile-quick-dock { display: none; }
+    @media (max-width: 900px) {
+      .calc-grid, .example-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      body { padding-bottom: 96px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .guide-content { padding: 20px 16px; }
+      .mobile-quick-dock {
+        display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+        background: var(--bg-card); border-top: 1px solid var(--border-strong);
+        box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.08); padding: 10px 14px;
+        align-items: center; justify-content: space-between; gap: 10px;
+      }
+      .dock-metric { display: flex; flex-direction: column; min-width: 0; }
+      .dock-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+      .dock-value { font-size: 1.05rem; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .dock-btn { min-height: 44px; padding: 8px 14px; background: var(--accent-blue); color: #FFFFFF; border: none; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav class="site-nav" aria-label="Main">
+      <a class="brand" href="https://setaylabs.org/">Setay Labs</a>
+      <a href="https://setaylabs.org/#calculators">Calculators</a>
+      <a href="https://setaylabs.org/#electrical-trades">Electrical &amp; Trades</a>
+      <a href="https://setaylabs.org/#finance-tax">Finance &amp; Tax</a>
+      <a href="https://setaylabs.org/guides/">Guides</a>
+      <a href="https://setaylabs.org/about/">About</a>
+    </nav>
+
+    <header class="page-header">
+      <span class="eyebrow">NEC Chapter 9 Table 8 &amp; 310.16</span>
+      <h1>NEC Voltage Drop &amp; Wire Size Calculator</h1>
+      <p class="subtitle">Size copper and aluminum conductors accurately for DC, single-phase AC, and three-phase AC runs. Verifies NEC 210.19 / 215.2 voltage drop limits alongside 75&deg;C conductor ampacity.</p>
+    </header>
+
+    <div class="presets-bar" aria-label="Quick Circuit Presets">
+      <span class="presets-label">Presets:</span>
+      <button type="button" class="preset-btn" data-preset="ev">240V 40A 100ft</button>
+      <button type="button" class="preset-btn" data-preset="shed">120V 20A 150ft</button>
+      <button type="button" class="preset-btn" data-preset="solar">24V DC Solar 30A 40ft</button>
+      <button type="button" class="preset-btn" data-preset="threePhase">480V 3-Phase 100A 250ft</button>
+    </div>
+
+    <main class="calc-grid">
+      <section class="card" aria-labelledby="inputs-heading">
+        <h2 class="card-title" id="inputs-heading">Circuit Parameters</h2>
+        <div class="form-grid">
+          <div class="field full">
+            <label id="phase-label">System Phase / Current Type</label>
+            <div class="segmented" role="group" aria-labelledby="phase-label">
+              <button type="button" class="seg-btn" data-phase="dc" aria-pressed="false">DC</button>
+              <button type="button" class="seg-btn" data-phase="ac1" aria-pressed="true">1-Phase AC</button>
+              <button type="button" class="seg-btn" data-phase="ac3" aria-pressed="false">3-Phase AC</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="voltageSelect">Source Voltage (V)</label>
+            <select id="voltageSelect">
+              <option value="12">12 V</option>
+              <option value="24">24 V</option>
+              <option value="48">48 V</option>
+              <option value="120">120 V</option>
+              <option value="208">208 V</option>
+              <option value="240" selected>240 V</option>
+              <option value="277">277 V</option>
+              <option value="480">480 V</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="currentAmps">Load Current (Amps)</label>
+            <input type="number" id="currentAmps" min="1" max="400" step="1" value="40">
+            <span class="field-hint">1 A to 400 A operating load</span>
+          </div>
+
+          <div class="field">
+            <label for="runLengthFt">One-Way Run Length (ft)</label>
+            <input type="number" id="runLengthFt" min="1" max="2000" step="1" value="100">
+            <span class="field-hint">Distance from panel to load (1&ndash;2,000 ft)</span>
+          </div>
+
+          <div class="field">
+            <label for="wireAwg">Selected Wire Size (AWG)</label>
+            <select id="wireAwg">
+              <option value="14">14 AWG</option>
+              <option value="12">12 AWG</option>
+              <option value="10">10 AWG</option>
+              <option value="8" selected>8 AWG</option>
+              <option value="6">6 AWG</option>
+              <option value="4">4 AWG</option>
+              <option value="3">3 AWG</option>
+              <option value="2">2 AWG</option>
+              <option value="1">1 AWG</option>
+              <option value="0">1/0 AWG</option>
+              <option value="-1">2/0 AWG</option>
+              <option value="-2">3/0 AWG</option>
+              <option value="-3">4/0 AWG</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label id="conductor-label">Conductor Material</label>
+            <div class="segmented two-col" role="group" aria-labelledby="conductor-label">
+              <button type="button" class="seg-btn" data-conductor="copper" aria-pressed="true">Copper</button>
+              <button type="button" class="seg-btn" data-conductor="aluminum" aria-pressed="false">Aluminum</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label id="maxdrop-label">Max Target Drop (%)</label>
+            <div class="segmented two-col" role="group" aria-labelledby="maxdrop-label">
+              <button type="button" class="seg-btn" data-maxdrop="3" aria-pressed="true">3% Branch</button>
+              <button type="button" class="seg-btn" data-maxdrop="5" aria-pressed="false">5% Combined</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="results-heading">
+        <h2 class="card-title" id="results-heading">Voltage Drop &amp; Sizing Results</h2>
+
+        <div id="statusBanner" class="status-banner pass" role="status" aria-live="polite">
+          <span id="statusText">NEC 210.19 FPN Branch Pass</span>
+          <span id="statusSub" class="status-sub">75&deg;C Ampacity OK (50 A rating for 40 A load)</span>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">Voltage Drop</div>
+            <div class="kpi-value" id="resDropPct">2.55%</div>
+            <div class="kpi-sub" id="resDropVolts">6.11 V lost</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Voltage at Load</div>
+            <div class="kpi-value" id="resLoadVolts">233.89 V</div>
+            <div class="kpi-sub" id="resSourceVolts">From 240 V source</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Recommended Wire</div>
+            <div class="kpi-value" id="resRecAwg">8 AWG</div>
+            <div class="kpi-sub" id="resRecReason">Meets ampacity &amp; &le; 3% drop</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Conductor Power Loss</div>
+            <div class="kpi-value" id="resPowerLoss">244.5 W</div>
+            <div class="kpi-sub" id="resResistance">0.764 &Omega; per kft</div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="button" id="copyLinkBtn" class="btn-primary">Copy Shareable Link</button>
+          <button type="button" id="copySpecBtn" class="btn-secondary">Copy Spec Sheet</button>
+        </div>
+      </section>
+    </main>
+
+    <section class="card diagram-card" aria-labelledby="diagram-heading">
+      <h2 class="card-title" id="diagram-heading">Circuit Voltage Drop Diagram &amp; Adjacent AWG Comparison</h2>
+      <div class="diagram-wrap">
+        <svg viewBox="0 0 720 175" role="img" aria-label="Electrical circuit voltage drop schematic from source to load">
+          <rect x="16" y="42" width="136" height="86" rx="10" fill="#FFFFFF" stroke="#0F4C81" stroke-width="2" />
+          <text x="84" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">SOURCE</text>
+          <text id="svgSourceV" x="84" y="94" text-anchor="middle" font-size="20" font-weight="700" fill="#0F172A">240 V</text>
+          <text id="svgPhase" x="84" y="114" text-anchor="middle" font-size="11" fill="#475569">1-Phase AC</text>
+
+          <line x1="152" y1="68" x2="568" y2="68" stroke="#0F4C81" stroke-width="3" />
+          <line x1="152" y1="102" x2="568" y2="102" stroke="#64748B" stroke-width="2.5" stroke-dasharray="6 4" />
+
+          <rect x="242" y="24" width="236" height="32" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+          <text id="svgConductor" x="360" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#0F172A">8 AWG Copper &bull; 100 ft</text>
+
+          <rect x="242" y="116" width="236" height="34" rx="6" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5" />
+          <text id="svgDrop" x="360" y="137" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">Drop: 6.11 V (2.55%)</text>
+
+          <rect x="568" y="42" width="136" height="86" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2" />
+          <text x="636" y="68" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">AT LOAD</text>
+          <text id="svgLoadV" x="636" y="94" text-anchor="middle" font-size="20" font-weight="700" fill="#0F766E">233.89 V</text>
+          <text id="svgCurrent" x="636" y="114" text-anchor="middle" font-size="11" fill="#475569">40 A Load</text>
+        </svg>
+      </div>
+
+      <div class="table-wrap">
+        <table aria-label="Wire Size Comparison Table">
+          <thead>
+            <tr>
+              <th>Wire Size</th>
+              <th>75&deg;C Ampacity</th>
+              <th>Resistance (&Omega; per kft)</th>
+              <th>Voltage Drop (V)</th>
+              <th>Drop (%)</th>
+              <th>Load Voltage</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="comparisonBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="guide-content" aria-labelledby="guide-heading">
+      <h2 id="guide-heading">How NEC Voltage Drop &amp; Wire Sizing Work</h2>
+      <p>Every electrical conductor&mdash;whether copper THHN in EMT conduit, aluminum SER feeder cable, or low-voltage solar PV wire&mdash;has measurable internal resistance. As electrical current travels from a main service panel, subpanel, or battery bank to a distant load, a portion of the source voltage is dissipated as heat along the conductor. That reduction in electrical potential between the source terminals and the utilization equipment is called <strong>voltage drop</strong>. When voltage drop becomes excessive, incandescent and LED lighting dims or flickers, induction motors and HVAC compressors draw higher current and run hotter, and sensitive electronics or Level 2 EV chargers can trip on undervoltage faults during peak load.</p>
+      <p>Safe and code-compliant wire sizing always requires checking two independent engineering constraints: <strong>conductor ampacity</strong> (how much current the wire can carry continuously without exceeding its insulation temperature rating) and <strong>voltage drop</strong> (how much voltage is lost over the physical one-way distance of the run). A short 15-foot branch circuit inside a home is almost always governed by ampacity and overcurrent protection rules, whereas a 150-foot run to a detached workshop, well pump, dock pedestal, or ground-mount solar array is almost always governed by voltage drop.</p>
+
+      <h2>The Standard NEC Voltage Drop Formulas</h2>
+      <p>This calculator uses the National Electrical Code (NEC) Chapter 9, Table 8 DC resistance values for uncoated copper and aluminum conductors at 75&deg;C. Because Table 8 publishes conductor resistance in ohms per 1,000 feet (&Omega; per kft), the one-way run length is multiplied by 2 for DC and single-phase AC circuits (accounting for both the ungrounded supply conductor and the grounded or negative return conductor), or by the square root of 3 (&approx; 1.732) for balanced three-phase AC circuits.</p>
+      <div class="formula-box">
+        DC &amp; Single-Phase AC:  Vd = (2 &times; I &times; R &times; L) / 1,000<br>
+        Three-Phase AC:        Vd = (&radic;3 &times; I &times; R &times; L) / 1,000<br>
+        Percentage Drop:       %Vd = (Vd / V_source) &times; 100<br>
+        Conductor Power Loss:  P_loss = N &times; I&sup2; &times; (R &times; L / 1,000)   [N = 2 for DC/1-Phase, 3 for 3-Phase]
+      </div>
+      <ul>
+        <li><strong>I</strong> = Operating load current in amperes (A), from 1 A to 400 A.</li>
+        <li><strong>R</strong> = Conductor resistance in ohms per 1,000 feet (&Omega; per kft) from NEC Chapter 9, Table 8.</li>
+        <li><strong>L</strong> = One-way circuit length in feet (ft) from the source panel or inverter to the load.</li>
+        <li><strong>V_source</strong> = Nominal system voltage (12V, 24V, 48V, 120V, 208V, 240V, 277V, or 480V).</li>
+      </ul>
+
+      <h2>NEC 210.19, 215.2 &amp; 310.16 Sizing Rules</h2>
+      <p>In the National Electrical Code, voltage drop targets appear as Informational Notes in <strong>NEC 210.19(A)</strong> for branch circuits and <strong>NEC 215.2(A)(4)</strong> for feeders. While informational notes are recommendations rather than mandatory rules in most jurisdictions (except where local amendments or energy codes adopt them), following them prevents nuisance equipment trips and wasted energy:</p>
+      <ul>
+        <li><strong>3% Maximum for Branch Circuits:</strong> Conductors for branch circuits should be sized so that voltage drop does not exceed 3% at the farthest outlet of power, heating, and lighting loads.</li>
+        <li><strong>5% Maximum Combined (Feeder + Branch):</strong> The total combined voltage drop across both the feeder and the branch circuit should not exceed 5% to ensure reasonable operating efficiency.</li>
+        <li><strong>75&deg;C Ampacity &amp; NEC 240.4(D) Caps:</strong> Regardless of how low the voltage drop is on a short run, conductors must never be loaded beyond their NEC Table 310.16 ampacity (using the 75&deg;C column for standard THHN/THWN-2 and XHHW-2 terminations) and small-conductor overcurrent limits in NEC 240.4(D), which cap 14 AWG copper at 15 A, 12 AWG copper at 20 A, and 10 AWG copper at 30 A.</li>
+        <li><strong>Continuous Loads (125% Rule):</strong> For continuous loads such as EV chargers (NEC 625.41), electric water heaters, or solar inverter outputs, size the breaker and conductor ampacity at 125% of the continuous load, while calculating voltage drop at the actual operating current.</li>
+      </ul>
+
+      <h2>3 Worked Voltage Drop Examples</h2>
+      <div class="example-grid">
+        <div class="example-card">
+          <h3>Example 1: 240V 40A EV Charger (100 ft)</h3>
+          <p><strong>Setup:</strong> 240V single-phase, 40A operating load, 100 ft one-way run using <strong>8 AWG copper</strong> (R = 0.764 &Omega; per kft, 50A 75&deg;C ampacity).</p>
+          <p><strong>Math:</strong> Vd = (2 &times; 40 &times; 0.764 &times; 100) / 1,000 = <strong>6.11 V</strong> (<strong>2.55%</strong>).</p>
+          <p><strong>Result:</strong> Load receives <strong>233.89 V</strong> with <strong>244.5 W</strong> conductor loss. Passes both the 3% NEC branch limit and the 50A ampacity check.</p>
+        </div>
+        <div class="example-card">
+          <h3>Example 2: 120V 20A Shed Run (150 ft)</h3>
+          <p><strong>Setup:</strong> 120V single-phase, 20A load, 150 ft one-way run. Standard <strong>12 AWG copper</strong> (R = 1.93 &Omega; per kft) drops <strong>11.58 V (9.65%)</strong>, leaving only 108.42 V.</p>
+          <p><strong>Upsize:</strong> 8 AWG copper drops 3.82%, while <strong>6 AWG copper</strong> (R = 0.491 &Omega; per kft) drops <strong>2.95 V (2.46%)</strong>.</p>
+          <p><strong>Result:</strong> Upsize to <strong>6 AWG copper</strong> to stay within the 3% branch circuit target.</p>
+        </div>
+        <div class="example-card">
+          <h3>Example 3: 480V 3-Phase 100A Feeder (250 ft)</h3>
+          <p><strong>Setup:</strong> 480V three-phase commercial feeder, 100A load, 250 ft one-way run using <strong>3 AWG copper</strong> (R = 0.245 &Omega; per kft, 100A 75&deg;C ampacity).</p>
+          <p><strong>Math:</strong> Vd = (&radic;3 &times; 100 &times; 0.245 &times; 250) / 1,000 = <strong>10.61 V</strong> (<strong>2.21%</strong>).</p>
+          <p><strong>Result:</strong> Load receives <strong>469.39 V</strong> with <strong>1,837.5 W</strong> total three-phase conductor loss. Passes both 100A ampacity and 3% drop.</p>
+        </div>
+      </div>
+
+      <h2>Copper vs. Aluminum Conductors</h2>
+      <p>Copper has roughly 61% of the electrical resistance of aluminum for the same cross-sectional area, making it the standard choice for 14 AWG through 8 AWG branch circuits. Note that 14 AWG aluminum is not permitted for general building wiring (0 A rating in this tool). For 6 AWG and larger feeders&mdash;such as 100A or 200A subpanels feeding a detached garage or accessory dwelling unit&mdash;aluminum XHHW-2 or SER cable typically reduces conductor cost by 40% to 60%, even after upsizing one or two AWG sizes to match copper's ampacity and voltage drop performance. Whenever terminating aluminum conductors, always verify dual-rated AL/CU lugs and apply listed anti-oxidant compound if specified by the terminal manufacturer.</p>
+      <p>For low-voltage DC solar arrays (12V, 24V, or 48V), voltage drop is especially critical because a 1.5 V drop on a 12 V battery bank represents a 12.5% loss, whereas the same 1.5 V drop on a 240 V circuit is only 0.63%. Keeping DC solar runs short or stepping up string voltage helps minimize copper size and conductor power loss.</p>
+
+      <h2>Frequently Asked Questions</h2>
+      <div class="faq-item">
+        <h3>What is the NEC recommended maximum voltage drop?</h3>
+        <p>NEC 210.19(A) Informational Note No. 4 recommends a maximum voltage drop of 3% on a branch circuit and 5% total combined across the feeder and branch circuit. While these limits are informational notes rather than mandatory code rules in most jurisdictions, exceeding them wastes energy, dims lighting, and can overheat motors.</p>
+      </div>
+      <div class="faq-item">
+        <h3>How is voltage drop calculated for single-phase vs. three-phase circuits?</h3>
+        <p>Single-phase AC and DC circuits use a multiplier of 2 in the formula Vd = (2 &times; I &times; R &times; L) / 1,000 because current travels out on one conductor and returns on the other. Three-phase circuits use the square root of 3 (approximately 1.732) as the multiplier: Vd = (1.732 &times; I &times; R &times; L) / 1,000.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Do I enter one-way distance or round-trip wire length?</h3>
+        <p>Enter the one-way distance from the panel or source to the load. The calculator automatically accounts for the return path by applying the multiplier of 2 for DC and single-phase circuits or 1.732 for three-phase circuits.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Why does the calculator recommend a larger wire even when voltage drop is under 3%?</h3>
+        <p>Wire size is governed by both voltage drop and conductor ampacity. Under NEC Table 310.16 (75&deg;C column) and NEC 240.4(D) small-conductor limits, a conductor must safely carry the circuit current without overheating regardless of how short the run is.</p>
+      </div>
+      <div class="faq-item">
+        <h3>When should I choose aluminum instead of copper conductors?</h3>
+        <p>Aluminum (such as XHHW-2 or SER cable) is widely used for larger feeders of 6 AWG and above because it costs significantly less per foot than copper. However, aluminum has higher resistance per 1,000 feet, so it typically requires upsizing one or two AWG sizes compared to copper for the same ampacity and voltage drop.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Does this calculator account for continuous loads like EV chargers?</h3>
+        <p>Voltage drop is calculated at the actual operating load current you enter (for example, 40A or 48A for a Level 2 EV charger). Remember that under NEC 625.41, branch circuit overcurrent protection and conductor ampacity for continuous EV loads must be sized at 125% of the continuous load.</p>
+      </div>
+
+      <h2>Authoritative Reference Sources</h2>
+      <div class="sources-list">
+        <ul>
+          <li><a href="https://www.nfpa.org/codes-and-standards/nfpa-70-standard-development/70" target="_blank" rel="noopener noreferrer">NFPA 70: National Electrical Code (NEC) &mdash; Chapter 9 Table 8, Table 310.16 &amp; Article 210.19</a></li>
+          <li><a href="https://afdc.energy.gov/fuels/electricity_charging_home" target="_blank" rel="noopener noreferrer">U.S. Department of Energy AFDC &mdash; Home EV Charging Infrastructure &amp; Circuit Requirements</a></li>
+          <li><a href="https://www.energy.gov/eere/solar/solar-photovoltaic-technology-basics" target="_blank" rel="noopener noreferrer">U.S. Department of Energy EERE &mdash; Solar Photovoltaic Technology &amp; DC System Basics</a></li>
+          <li><a href="https://www.energystar.gov/products/ev_chargers" target="_blank" rel="noopener noreferrer">ENERGY STAR &mdash; Certified Electric Vehicle Chargers &amp; Continuous Load Efficiency</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <nav class="portfolio-bar" aria-label="Setay Labs Calculator Suite">
+      <div class="portfolio-bar-title">Setay Labs Calculator Suite</div>
+      <div class="portfolio-pills">
+        <a class="portfolio-pill" href="https://setaylabs.org/">Setay Labs Home</a>
+        <a class="portfolio-pill" href="https://setaylabs.org/solar-battery-calculator/">Solar &amp; Battery Bank</a>
+        <a class="portfolio-pill" href="https://setaylabs.org/ev-charger-breaker-calculator/">EV Charger Breaker &amp; Panel</a>
+        <a class="portfolio-pill" href="https://setaylabs.org/mini-split-btu-calculator/">Mini-Split BTU &amp; Tonnage</a>
+        <a class="portfolio-pill current" aria-current="page" href="https://setaylabs.org/voltage-drop-wire-size-calculator/">NEC Voltage Drop &amp; Wire Size</a>
+        <a class="portfolio-pill" href="https://setaylabs.org/roof-snow-load-calculator/">Roof Snow Load</a>
+        <a class="portfolio-pill" href="https://setaylabs.org/concrete-slab-bag-calculator/">Concrete Slab &amp; Bags</a>
+        <a class="portfolio-pill" href="https://setaylabs.org/freelance-hourly-rate-calculator/">Freelance Hourly &amp; Day Rate</a>
+        <a class="portfolio-pill" href="https://setaylabs.org/section-179-depreciation-calculator/">Section 179 Depreciation</a>
+        <a class="portfolio-pill" href="https://setaylabs.org/mileage-per-diem-deduction-calculator/">1099 Mileage &amp; Per Diem</a>
+        <a class="portfolio-pill" href="https://setaylabs.org/prorated-salary-calculator/">Prorated Salary &amp; Paycheck</a>
+      </div>
+    </nav>
+
+    <footer class="site-footer">
+      <div>&copy; 2026 Setay Labs. Informational engineering estimates only; verify with your local Authority Having Jurisdiction (AHJ) and licensed electrician.</div>
+      <div class="footer-links">
+        <a href="https://setaylabs.org/about/">About</a>
+        <a href="https://setaylabs.org/contact/">Contact</a>
+        <a href="https://setaylabs.org/privacy/">Privacy &amp; Cookie Policy</a>
+        <a href="https://setaylabs.org/terms/">Terms of Use</a>
+        <a href="https://setaylabs.org/advertising-disclosure/">Advertising &amp; Affiliate Disclosure</a>
+      </div>
+    </footer>
+  </div>
+
+  <aside class="mobile-quick-dock" aria-label="Live Voltage Drop Summary">
+    <div class="dock-metric">
+      <span class="dock-label">Drop / Rec. Wire</span>
+      <span class="dock-value" id="dockSummary">2.55% &bull; 8 AWG</span>
+    </div>
+    <button type="button" class="dock-btn" id="dockCopyBtn">Copy Link</button>
+  </aside>
+  <script>
+    (function (global) {
+      "use strict";
+
+      var WIRE_ORDER = [14, 12, 10, 8, 6, 4, 3, 2, 1, 0, -1, -2, -3];
+
+      var RESISTANCE_PER_KFT = {
+        copper: {
+          14: 3.07, 12: 1.93, 10: 1.21, 8: 0.764, 6: 0.491,
+          4: 0.308, 3: 0.245, 2: 0.194, 1: 0.154, 0: 0.122,
+          "-1": 0.0967, "-2": 0.0766, "-3": 0.0608
+        },
+        aluminum: {
+          14: 5.06, 12: 3.18, 10: 2.00, 8: 1.26, 6: 0.808,
+          4: 0.508, 3: 0.403, 2: 0.319, 1: 0.253, 0: 0.201,
+          "-1": 0.159, "-2": 0.126, "-3": 0.100
+        }
+      };
+
+      var AMPACITY_75C = {
+        copper: {
+          14: 15, 12: 20, 10: 30, 8: 50, 6: 65,
+          4: 85, 3: 100, 2: 115, 1: 130, 0: 150,
+          "-1": 175, "-2": 200, "-3": 230
+        },
+        aluminum: {
+          14: 0, 12: 20, 10: 30, 8: 40, 6: 50,
+          4: 65, 3: 75, 2: 90, 1: 100, 0: 120,
+          "-1": 135, "-2": 155, "-3": 180
+        }
+      };
+
+      var VALID_VOLTAGES = [12, 24, 48, 120, 208, 240, 277, 480];
+
+      function formatAwgLabel(awg) {
+        var n = Number(awg);
+        if (n === 0) return "1/0 AWG";
+        if (n === -1) return "2/0 AWG";
+        if (n === -2) return "3/0 AWG";
+        if (n === -3) return "4/0 AWG";
+        return n + " AWG";
+      }
+
+      function normalizeInput(raw) {
+        var input = raw || {};
+        var phaseType = (input.phaseType === "dc" || input.phaseType === "ac1" || input.phaseType === "ac3")
+          ? input.phaseType
+          : "ac1";
+        var voltageNum = Number(input.voltage);
+        var voltage = VALID_VOLTAGES.indexOf(voltageNum) !== -1 ? voltageNum : 240;
+        var currentNum = Number(input.currentAmps);
+        var currentAmps = isFinite(currentNum) ? Math.min(400, Math.max(1, currentNum)) : 40;
+        var lengthNum = Number(input.runLengthFt);
+        var runLengthFt = isFinite(lengthNum) ? Math.min(2000, Math.max(1, lengthNum)) : 100;
+        var conductor = input.conductor === "aluminum" ? "aluminum" : "copper";
+        var awgNum = Number(input.wireAwg);
+        var wireAwg = WIRE_ORDER.indexOf(awgNum) !== -1 ? awgNum : 8;
+        var maxDropPct = Number(input.maxDropPct) === 5 ? 5 : 3;
+
+        return {
+          phaseType: phaseType,
+          voltage: voltage,
+          currentAmps: currentAmps,
+          runLengthFt: runLengthFt,
+          conductor: conductor,
+          wireAwg: wireAwg,
+          maxDropPct: maxDropPct
+        };
+      }
+
+      function computeForWire(cfg, awg) {
+        var key = String(awg);
+        var resistancePerKft = RESISTANCE_PER_KFT[cfg.conductor][key];
+        var ampacity75C = AMPACITY_75C[cfg.conductor][key];
+        var multiplier = cfg.phaseType === "ac3" ? Math.sqrt(3) : 2;
+        var vDropVolts = (multiplier * cfg.currentAmps * resistancePerKft * cfg.runLengthFt) / 1000;
+        var vDropPct = (vDropVolts / cfg.voltage) * 100;
+        var voltageAtLoad = Math.max(0, cfg.voltage - vDropVolts);
+        var phaseCount = cfg.phaseType === "ac3" ? 3 : 2;
+        var powerLossWatts = phaseCount * cfg.currentAmps * cfg.currentAmps * ((resistancePerKft * cfg.runLengthFt) / 1000);
+        var ampacityOk = ampacity75C >= cfg.currentAmps;
+
+        return {
+          wireAwg: awg,
+          awgLabel: formatAwgLabel(awg),
+          resistancePerKft: resistancePerKft,
+          ampacity75C: ampacity75C,
+          ampacityOk: ampacityOk,
+          vDropVolts: vDropVolts,
+          vDropPct: vDropPct,
+          voltageAtLoad: voltageAtLoad,
+          powerLossWatts: powerLossWatts
+        };
+      }
+
+      function getComplianceStatus(vDropPct) {
+        if (vDropPct <= 3) {
+          return { level: "pass", label: "NEC 210.19 FPN Branch Pass" };
+        }
+        if (vDropPct <= 5) {
+          return { level: "warn", label: "Feeder + Branch Margin — Consider Upsize" };
+        }
+        return { level: "danger", label: "Exceeds 5% Recommended Limit — Upsize Wire" };
+      }
+
+      function calculateVoltageDrop(rawInput) {
+        var cfg = normalizeInput(rawInput);
+        var selected = computeForWire(cfg, cfg.wireAwg);
+        var compliance = getComplianceStatus(selected.vDropPct);
+
+        var recommendedAwg = null;
+        var rows = [];
+        for (var i = 0; i < WIRE_ORDER.length; i++) {
+          var awg = WIRE_ORDER[i];
+          var row = computeForWire(cfg, awg);
+          rows.push(row);
+          if (recommendedAwg === null && row.ampacityOk && row.vDropPct <= cfg.maxDropPct) {
+            recommendedAwg = awg;
+          }
+        }
+
+        return {
+          input: cfg,
+          vDropVolts: selected.vDropVolts,
+          vDropPct: selected.vDropPct,
+          voltageAtLoad: selected.voltageAtLoad,
+          powerLossWatts: selected.powerLossWatts,
+          resistancePerKft: selected.resistancePerKft,
+          ampacity75C: selected.ampacity75C,
+          ampacityOk: selected.ampacityOk,
+          recommendedAwg: recommendedAwg,
+          recommendedLabel: recommendedAwg !== null ? formatAwgLabel(recommendedAwg) : "Parallel Run",
+          complianceStatus: compliance.label,
+          complianceLevel: compliance.level,
+          tableRows: rows
+        };
+      }
+
+      var calcEngine = {
+        WIRE_ORDER: WIRE_ORDER,
+        RESISTANCE_PER_KFT: RESISTANCE_PER_KFT,
+        AMPACITY_75C: AMPACITY_75C,
+        formatAwgLabel: formatAwgLabel,
+        normalizeInput: normalizeInput,
+        calculateVoltageDrop: calculateVoltageDrop
+      };
+
+      global.calcEngine = calcEngine;
+
+      if (typeof document === "undefined") {
+        return;
+      }
+
+      var PRESETS = {
+        ev: { phaseType: "ac1", voltage: 240, currentAmps: 40, runLengthFt: 100, conductor: "copper", wireAwg: 8, maxDropPct: 3 },
+        shed: { phaseType: "ac1", voltage: 120, currentAmps: 20, runLengthFt: 150, conductor: "copper", wireAwg: 12, maxDropPct: 3 },
+        solar: { phaseType: "dc", voltage: 24, currentAmps: 30, runLengthFt: 40, conductor: "copper", wireAwg: 10, maxDropPct: 3 },
+        threePhase: { phaseType: "ac3", voltage: 480, currentAmps: 100, runLengthFt: 250, conductor: "copper", wireAwg: 3, maxDropPct: 3 }
+      };
+
+      var state = {
+        phaseType: "ac1",
+        voltage: 240,
+        currentAmps: 40,
+        runLengthFt: 100,
+        conductor: "copper",
+        wireAwg: 8,
+        maxDropPct: 3
+      };
+
+      var voltageSelect = document.getElementById("voltageSelect");
+      var currentAmpsEl = document.getElementById("currentAmps");
+      var runLengthFtEl = document.getElementById("runLengthFt");
+      var wireAwgSelect = document.getElementById("wireAwg");
+
+      function loadStateFromUrl() {
+        var params = new URLSearchParams(window.location.search);
+        if (params.toString() === "") return;
+        state = normalizeInput({
+          phaseType: params.get("phase") || state.phaseType,
+          voltage: params.get("v") || state.voltage,
+          currentAmps: params.get("a") || state.currentAmps,
+          runLengthFt: params.get("len") || state.runLengthFt,
+          conductor: params.get("mat") || state.conductor,
+          wireAwg: params.get("awg") !== null ? params.get("awg") : state.wireAwg,
+          maxDropPct: params.get("max") || state.maxDropPct
+        });
+      }
+
+      function buildShareUrl() {
+        var params = new URLSearchParams();
+        params.set("phase", state.phaseType);
+        params.set("v", String(state.voltage));
+        params.set("a", String(state.currentAmps));
+        params.set("len", String(state.runLengthFt));
+        params.set("mat", state.conductor);
+        params.set("awg", String(state.wireAwg));
+        params.set("max", String(state.maxDropPct));
+        return window.location.origin + window.location.pathname + "?" + params.toString();
+      }
+
+      function syncControlsFromState() {
+        voltageSelect.value = String(state.voltage);
+        currentAmpsEl.value = String(state.currentAmps);
+        runLengthFtEl.value = String(state.runLengthFt);
+        wireAwgSelect.value = String(state.wireAwg);
+
+        document.querySelectorAll("[data-phase]").forEach(function (btn) {
+          btn.setAttribute("aria-pressed", String(btn.getAttribute("data-phase") === state.phaseType));
+        });
+        document.querySelectorAll("[data-conductor]").forEach(function (btn) {
+          btn.setAttribute("aria-pressed", String(btn.getAttribute("data-conductor") === state.conductor));
+        });
+        document.querySelectorAll("[data-maxdrop]").forEach(function (btn) {
+          btn.setAttribute("aria-pressed", String(Number(btn.getAttribute("data-maxdrop")) === state.maxDropPct));
+        });
+      }
+
+      function phaseDisplayName(phaseType) {
+        if (phaseType === "dc") return "DC Circuit";
+        if (phaseType === "ac3") return "3-Phase AC";
+        return "1-Phase AC";
+      }
+
+      function render() {
+        var res = calculateVoltageDrop(state);
+        var banner = document.getElementById("statusBanner");
+        var statusText = document.getElementById("statusText");
+        var statusSub = document.getElementById("statusSub");
+
+        var effectiveLevel = res.ampacityOk ? res.complianceLevel : "danger";
+        banner.className = "status-banner " + effectiveLevel;
+
+        if (!res.ampacityOk) {
+          statusText.textContent = "Ampacity Violation — Upsize Wire";
+          statusSub.textContent = formatAwgLabel(state.wireAwg) + " " + state.conductor + " is rated for " + res.ampacity75C + " A at 75°C (load is " + state.currentAmps + " A).";
+        } else {
+          statusText.textContent = res.complianceStatus;
+          statusSub.textContent = "75°C Ampacity OK (" + res.ampacity75C + " A rating for " + state.currentAmps + " A load)";
+        }
+
+        document.getElementById("resDropPct").textContent = res.vDropPct.toFixed(2) + "%";
+        document.getElementById("resDropVolts").textContent = res.vDropVolts.toFixed(2) + " V lost";
+        document.getElementById("resLoadVolts").textContent = res.voltageAtLoad.toFixed(2) + " V";
+        document.getElementById("resSourceVolts").textContent = "From " + state.voltage + " V source";
+        document.getElementById("resRecAwg").textContent = res.recommendedLabel;
+        document.getElementById("resRecReason").textContent = "Meets ampacity & ≤ " + state.maxDropPct + "% drop";
+        document.getElementById("resPowerLoss").textContent = res.powerLossWatts.toFixed(1) + " W";
+        document.getElementById("resResistance").textContent = res.resistancePerKft + " Ω per kft";
+
+        document.getElementById("dockSummary").textContent = res.vDropPct.toFixed(2) + "% • Rec: " + res.recommendedLabel;
+
+        document.getElementById("svgSourceV").textContent = state.voltage + " V";
+        document.getElementById("svgPhase").textContent = phaseDisplayName(state.phaseType);
+        document.getElementById("svgConductor").textContent = formatAwgLabel(state.wireAwg) + " " + (state.conductor === "copper" ? "Copper" : "Aluminum") + " • " + state.runLengthFt + " ft";
+        document.getElementById("svgDrop").textContent = "Drop: " + res.vDropVolts.toFixed(2) + " V (" + res.vDropPct.toFixed(2) + "%)";
+        document.getElementById("svgLoadV").textContent = res.voltageAtLoad.toFixed(2) + " V";
+        document.getElementById("svgCurrent").textContent = state.currentAmps + " A Load";
+
+        var selIdx = WIRE_ORDER.indexOf(state.wireAwg);
+        var startIdx = Math.max(0, selIdx - 2);
+        var endIdx = Math.min(WIRE_ORDER.length - 1, startIdx + 5);
+        if (endIdx - startIdx < 5) {
+          startIdx = Math.max(0, endIdx - 5);
+        }
+
+        var tbody = document.getElementById("comparisonBody");
+        tbody.innerHTML = "";
+        for (var i = startIdx; i <= endIdx; i++) {
+          var row = res.tableRows[i];
+          var tr = document.createElement("tr");
+          if (row.wireAwg === state.wireAwg) {
+            tr.classList.add("row-selected");
+          }
+          if (row.wireAwg === res.recommendedAwg) {
+            tr.classList.add("row-recommended");
+          }
+
+          var badgeClass = "badge-pass";
+          var badgeLabel = "Pass";
+          if (!row.ampacityOk) {
+            badgeClass = "badge-danger";
+            badgeLabel = "Overamp";
+          } else if (row.vDropPct > 5) {
+            badgeClass = "badge-danger";
+            badgeLabel = "Over 5%";
+          } else if (row.vDropPct > 3) {
+            badgeClass = "badge-warn";
+            badgeLabel = "3%–5%";
+          }
+
+          tr.innerHTML =
+            "<td>" + row.awgLabel + (row.wireAwg === res.recommendedAwg ? " (Rec.)" : "") + "</td>" +
+            "<td>" + (row.ampacity75C > 0 ? row.ampacity75C + " A" : "N/A") + "</td>" +
+            "<td>" + row.resistancePerKft + "</td>" +
+            "<td>" + row.vDropVolts.toFixed(2) + " V</td>" +
+            "<td>" + row.vDropPct.toFixed(2) + "%</td>" +
+            "<td>" + row.voltageAtLoad.toFixed(2) + " V</td>" +
+            '<td><span class="badge ' + badgeClass + '">' + badgeLabel + '</span></td>';
+          tbody.appendChild(tr);
+        }
+
+        if (window.history && window.history.replaceState) {
+          try {
+            window.history.replaceState(null, "", buildShareUrl());
+          } catch (e) {
+            // ignore in non-http contexts
+          }
+        }
+      }
+
+      document.querySelectorAll("[data-phase]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.phaseType = btn.getAttribute("data-phase");
+          syncControlsFromState();
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-conductor]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.conductor = btn.getAttribute("data-conductor");
+          syncControlsFromState();
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-maxdrop]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.maxDropPct = Number(btn.getAttribute("data-maxdrop"));
+          syncControlsFromState();
+          render();
+        });
+      });
+
+      document.querySelectorAll("[data-preset]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var key = btn.getAttribute("data-preset");
+          if (PRESETS[key]) {
+            state = Object.assign({}, PRESETS[key]);
+            syncControlsFromState();
+            render();
+          }
+        });
+      });
+
+      voltageSelect.addEventListener("change", function () {
+        state.voltage = Number(voltageSelect.value);
+        render();
+      });
+
+      currentAmpsEl.addEventListener("input", function () {
+        state = normalizeInput(Object.assign({}, state, { currentAmps: currentAmpsEl.value }));
+        render();
+      });
+
+      runLengthFtEl.addEventListener("input", function () {
+        state = normalizeInput(Object.assign({}, state, { runLengthFt: runLengthFtEl.value }));
+        render();
+      });
+
+      wireAwgSelect.addEventListener("change", function () {
+        state.wireAwg = Number(wireAwgSelect.value);
+        render();
+      });
+
+      function copyWithFeedback(btn, text, defaultLabel) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            btn.textContent = "Copied!";
+            setTimeout(function () {
+              btn.textContent = defaultLabel;
+            }, 1800);
+          });
+        }
+      }
+
+      document.getElementById("copyLinkBtn").addEventListener("click", function () {
+        copyWithFeedback(this, buildShareUrl(), "Copy Shareable Link");
+      });
+
+      document.getElementById("dockCopyBtn").addEventListener("click", function () {
+        copyWithFeedback(this, buildShareUrl(), "Copy Link");
+      });
+
+      document.getElementById("copySpecBtn").addEventListener("click", function () {
+        var res = calculateVoltageDrop(state);
+        var spec = [
+          "NEC Voltage Drop & Wire Size Spec Sheet (Setay Labs)",
+          "System: " + phaseDisplayName(state.phaseType) + " @ " + state.voltage + " V",
+          "Load: " + state.currentAmps + " A | One-Way Run: " + state.runLengthFt + " ft",
+          "Selected Wire: " + formatAwgLabel(state.wireAwg) + " " + state.conductor + " (75C Ampacity: " + res.ampacity75C + " A)",
+          "Voltage Drop: " + res.vDropVolts.toFixed(2) + " V (" + res.vDropPct.toFixed(2) + "%)",
+          "Voltage at Load: " + res.voltageAtLoad.toFixed(2) + " V",
+          "Power Loss: " + res.powerLossWatts.toFixed(1) + " W",
+          "Recommended Wire (<=" + state.maxDropPct + "% & ampacity): " + res.recommendedLabel,
+          "Status: " + (res.ampacityOk ? res.complianceStatus : "Ampacity Violation - Upsize Wire"),
+          "Link: " + buildShareUrl()
+        ].join("\n");
+        copyWithFeedback(this, spec, "Copy Spec Sheet");
+      });
+
+      loadStateFromUrl();
+      syncControlsFromState();
+      render();
+    })(typeof window !== "undefined" ? window : globalThis);
+  </script>
+</body>
+</html>
